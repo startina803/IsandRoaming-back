@@ -6,12 +6,27 @@ import Resume from '../models/Resume.js'
 
 export const create = async (req, res) => {
   try {
+    // ⭐️ 修正：從 req.body 解構需要的欄位
+    const { account, email, password, nickname, role } = req.body
+
+    // ⭐️ 新增：根據傳入的 role，對應到 model 需要的 identity (中文)
+    let identity = ''
+    if (role === 'seeker') {
+      identity = '打工換宿者'
+    } else if (role === 'host') {
+      identity = '旅宿業者'
+    } else {
+      // 如果傳入的 role 不合法，直接回傳錯誤
+      return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: '無效的身分' })
+    }
+
     await User.create({
-      account: req.body.account,
-      email: req.body.email,
-      password: req.body.password,
-      nickname: req.body.nickname, // 新增
-      identity: req.body.identity, // 新增
+      account,
+      email,
+      password,
+      nickname, // 傳入 nickname
+      identity, // 傳入轉換後的 identity
+      role, // 直接傳入 role
     })
     res.status(StatusCodes.CREATED).json({
       success: true,
